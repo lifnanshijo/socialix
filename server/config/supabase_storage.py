@@ -13,7 +13,20 @@ SUPABASE_URL = os.getenv('SUPABASE_URL')
 SUPABASE_KEY = os.getenv('SUPABASE_KEY')
 SUPABASE_BUCKET = os.getenv('SUPABASE_BUCKET', 'social-media-files')
 
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY else None
+def _init_supabase():
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        return None
+    # Avoid crashing on placeholder/example values
+    if 'your-project' in SUPABASE_URL or SUPABASE_KEY.startswith('your-'):
+        print("Supabase not configured. Using local/base64 fallback for file storage.")
+        return None
+    try:
+        return create_client(SUPABASE_URL, SUPABASE_KEY)
+    except Exception as e:
+        print(f"Supabase init failed, continuing without Supabase: {e}")
+        return None
+
+supabase: Client = _init_supabase()
 
 def upload_file_to_supabase(file_data, file_type, folder='uploads'):
     """

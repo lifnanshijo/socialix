@@ -1,0 +1,5 @@
+﻿.env
+*.log
+frontend.err.log
+frontend.out.log
+.DS_Store
